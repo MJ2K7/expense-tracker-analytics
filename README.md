@@ -16,7 +16,7 @@ Requirements: Node.js 18+ and npm.
 1. Create a free project at [Supabase](https://supabase.com/).
 2. In the Supabase SQL Editor, run the contents of `supabase/schema.sql`.
 3. In Supabase Authentication settings, configure your site's Site URL and allowed redirect URLs after deployment.
-4. Copy your Project URL and anon/public key from Project Settings → API.
+4. Copy your Project URL and publishable key from Project Settings → API Keys.
 5. Create a local `.env` file using `.env.example` and fill in those two values.
 
 ```bash
@@ -27,9 +27,9 @@ npm run dev
 ## Environment variables
 
 - `VITE_SUPABASE_URL`
-- `VITE_SUPABASE_ANON_KEY`
+- `VITE_SUPABASE_PUBLISHABLE_KEY`
 
-Never put a Supabase service-role key in frontend code. The anon/public key is designed for browser use when Row Level Security is enabled.
+Never put a Supabase service-role key in frontend code. The publishable key is designed for browser use when Row Level Security is enabled.
 
 ## Deploy to Vercel
 
