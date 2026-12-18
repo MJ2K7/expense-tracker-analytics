@@ -1,4 +1,4 @@
-# Pennywise — Personal Finance & Expense Analytics
+# Savingwise — Personal Finance & Expense Analytics
 
 A responsive expense analytics dashboard with email/password accounts and private cloud-saved transactions.
 
@@ -37,7 +37,7 @@ Import this GitHub repository into Vercel, set the two environment variables abo
 
 ## Data and privacy
 
-Transactions are stored in the Supabase database and protected by row-level security policies so signed-in users can access only their own rows. Email confirmation may be required depending on your Supabase Auth settings. Pennywise does not connect to banks or process payments.
+Transactions are stored in the Supabase database and protected by row-level security policies so signed-in users can access only their own rows. Email confirmation may be required depending on your Supabase Auth settings. Savingwise does not connect to banks or process payments.
 
 ## Tech stack
 
