@@ -1,61 +1,44 @@
-# Pennywise — Expense Tracker Analytics
+# Pennywise — Personal Finance & Expense Analytics
 
-A responsive personal-finance dashboard built with **React, TypeScript, Vite and Recharts**. Track income and expenses, understand category-wise spending, and export your transaction history.
+A responsive expense analytics dashboard with email/password accounts and private cloud-saved transactions.
 
 ## Features
+- Email sign-up, login, and logout through Supabase Auth.
+- User-specific transaction records stored in Supabase Postgres with Row Level Security.
+- Income and expense tracking, category breakdowns, six-month cash-flow chart.
+- Search/filter transactions and CSV export.
+- Responsive layout and Indian Rupee formatting.
 
-- Overview cards for balance, income, expenses and saving rate.
-- Six-month cash-flow chart and category spending donut chart.
-- Add income and expense transactions with date, amount and category.
-- Search and filter transaction history; remove entries.
-- Export transaction records as CSV.
-- Browser local storage persistence — no account or backend required.
-- Responsive layout for desktop, tablet and mobile.
-- Indian Rupee (INR) formatting.
+## Setup
 
-## Run locally
+Requirements: Node.js 18+ and npm.
 
-Requirements: Node.js 18 or newer and npm.
+1. Create a free project at [Supabase](https://supabase.com/).
+2. In the Supabase SQL Editor, run the contents of `supabase/schema.sql`.
+3. In Supabase Authentication settings, configure your site's Site URL and allowed redirect URLs after deployment.
+4. Copy your Project URL and anon/public key from Project Settings → API.
+5. Create a local `.env` file using `.env.example` and fill in those two values.
 
 ```bash
-git clone https://github.com/MJ2K7/expense-tracker-analytics.git
-cd expense-tracker-analytics
 npm install
 npm run dev
 ```
 
-Open the local URL printed by Vite. To create a production build:
+## Environment variables
 
-```bash
-npm run build
-npm run preview
-```
+- `VITE_SUPABASE_URL`
+- `VITE_SUPABASE_ANON_KEY`
+
+Never put a Supabase service-role key in frontend code. The anon/public key is designed for browser use when Row Level Security is enabled.
+
+## Deploy to Vercel
+
+Import this GitHub repository into Vercel, set the two environment variables above for Production (and Preview if desired), then deploy. Vercel will assign a public `.vercel.app` address. A purchased custom domain can be connected later in Vercel → Project Settings → Domains.
 
 ## Data and privacy
 
-Transactions are stored in the browser's `localStorage` on the device where the app is used. Clearing browser site data removes those records. CSV export creates a local download. This starter version does not connect to a bank, sync across devices, or provide cloud backup.
+Transactions are stored in the Supabase database and protected by row-level security policies so signed-in users can access only their own rows. Email confirmation may be required depending on your Supabase Auth settings. Pennywise does not connect to banks or process payments.
 
 ## Tech stack
 
-- React 18 + TypeScript
-- Vite
-- Recharts
-- Lucide React
-- CSS and browser localStorage
-
-## Project structure
-
-```
-src/
-  App.tsx       Dashboard, charts, transaction flows
-  main.tsx      React entry point
-  styles.css    Responsive application styling
-index.html
-vite.config.ts
-tsconfig.json
-package.json
-```
-
-## Notes
-
-The dashboard includes sample December 2026 transactions on first launch to demonstrate the charts. Add, edit by deleting and re-adding, or delete your own records as needed. The sample data is only a local demo and is not connected to any real financial account.
+React 18, TypeScript, Vite, Supabase Auth + Postgres, Recharts, Lucide React, CSS.
