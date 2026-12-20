@@ -130,5 +130,6 @@
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto }
+  .ship .streak { display: none }
   *, *::before, *::after { animation: none !important; transition: none !important }
 }

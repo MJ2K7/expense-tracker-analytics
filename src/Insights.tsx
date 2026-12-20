@@ -45,6 +45,7 @@ export default function Insights({data, preview=false}:{data:Summary; preview?:b
     { key:'Income', name:'Total income', icon:ArrowDownLeft, tone:'mint' },
     { key:'Expenses', name:'Total expenses', icon:ArrowUpRight, tone:'rose' }
   ] as const
+  const rate = Income ? Math.round(Balance/Income*100) : null
   const lines = [{key:'Income', color:'#49e2b0'}, {key:'Expenses', color:'#ff799c'}] as const
 
   return <div className="insights">
@@ -97,7 +98,7 @@ export default function Insights({data, preview=false}:{data:Summary; preview?:b
                 <Tooltip formatter={v=>money(Number(v))} contentStyle={{background:'#201b34',border:'1px solid #423959',borderRadius:12,fontSize:12}} itemStyle={{color:'#fff'}}/>
               </PieChart>
             </ResponsiveContainer>
-            <div className="donut-center"><strong>{Income ? Math.round(Balance/Income*100)+'%' : '—'}</strong>Savings rate</div>
+            <div className="donut-center"><strong style={rate !== null && rate <= -100 ? {fontSize:'14px'} : undefined}>{rate === null ? '—' : rate < -999 ? '<−999%' : rate+'%'}</strong>Savings rate</div>
           </div>
           <div className="categories">{breakdown.map(item=><div className="row" key={item.name}>
             <span><i style={{background:item.color}}/>{item.name}</span><b>{money(item.value)}</b>

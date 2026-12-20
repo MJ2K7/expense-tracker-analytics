@@ -60,7 +60,7 @@ export default function Landing() {
         <div className="copy">
           <span className="kicker"><Sparkles size={15}/> Personal finance, simplified</span>
           <h1>Make every<br/><em>rupee count.</em></h1>
-          <p>Track your income, expenses and savings in one place. See exactly where your money goes.</p>
+          <p>Track income and expenses in one place. See how much you save each month.</p>
           <div className="actions">
             <a className="action primary" href="#signup">Get started free <ArrowRight/></a>
             <a className="action secondary" href="#demo"><Play size={16} fill="currentColor"/> Try live demo</a>

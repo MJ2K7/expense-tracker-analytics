@@ -1,5 +1,5 @@
 :root {
-  font: 16px/1.5 Inter, system-ui, sans-serif;
+  font: 16px/1.5 Rupee, Inter, system-ui, sans-serif;
   color: #f9f8ff;
   background: #090815;
   color-scheme: dark;
@@ -236,3 +236,12 @@ form p[role=alert], .modal p[role=alert] { color: #ffabc3; margin-top: 14px; fon
   70% { opacity: .9 } 85%,100% { transform: rotate(-34deg) translateX(80px); opacity: 0 }
 }
 @keyframes trace { from { stroke-dashoffset: 1 } to { stroke-dashoffset: 0 } }
+
+@font-face {
+  font-family: Rupee;
+  src: url('@fontsource/inter/files/inter-latin-ext-600-normal.woff2') format('woff2');
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range: U+20B9;
+}
+.copy p { text-wrap: balance }
