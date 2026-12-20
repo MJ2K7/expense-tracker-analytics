@@ -1,0 +1,97 @@
+.dashboard { min-height: 100svh; background: radial-gradient(65% 500px at 35% 0,#231843,transparent); padding-bottom: 80px }
+.dashboard .top { border-bottom: 1px solid var(--line) }
+.dashboard .account { max-width: 165px; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; font-size: 13px; color: var(--muted) }
+.dashboard .actions { gap: 12px }
+.dashboard .action, .period { height: 44px; font-size: 14px; padding-inline: 18px; gap: 8px }
+.notice { display: flex; gap: 10px; align-items: center; color: var(--muted); font-size: 13px; margin: 28px 0 -13px }
+.heading { margin: 42px 0 28px }
+.heading h1 { font-size: 42px }
+.period { position: relative; display: flex; align-items: center; justify-content: center; border: 1px solid #ffffff26; border-radius: 100px; background: var(--soft); font-weight: 500; white-space: nowrap }
+.period:hover { background: #ffffff12 }
+.period select { position: absolute; inset: 0; opacity: 0; height: 100% }
+.period:focus-within { outline: 2px solid var(--purple); outline-offset: 3px }
+.records { margin-top: 25px; padding: 28px clamp(22px,2.65vw,40px) }
+.records .action { font-size: 13px; height: 38px; padding-inline: 15px }
+.records .action svg { width: 16px }
+.tools { margin: 23px 0 }
+.search { display: flex; align-items: center; width: min(100%,390px); position: relative }
+.search svg { position: absolute; left: 14px; color: var(--muted) }
+.search input { padding-left: 42px; font-size: 14px; height: 44px }
+.tools .tabs button { padding: 8px 15px; font-size: 13px }
+table { border-collapse: collapse; width: 100%; font-size: 14px; letter-spacing: -.015em; color: #c2bdd4 }
+th, td { text-align: left; border-bottom: 1px solid var(--line); padding: 13px 12px 13px 0 }
+th { font-size: 12px; font-weight: 500; color: #aba4c1 }
+th:nth-last-child(2), td:nth-last-child(2) { text-align: right }
+th:last-child, td:last-child { width: 38px; padding-right: 0 }
+td:first-child { width: 37% }
+tr:hover td { background: #ffffff03 }
+.record { display: flex; align-items: center; font-weight: 500; gap: 12px; color: #f8f6ff; overflow-wrap: anywhere }
+.record > span { flex-shrink: 0 }
+.record small { display: none }
+.in,.out { font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere }
+.in { color: var(--mint) }
+.out { color: #ff9db6 }
+.remove { color: #aaa2c2 }
+.remove svg { width: 16px }
+.remove:hover { color: var(--rose); background: #ff749820 }
+.table-note { padding-top: 20px; font-size: 12px; color: var(--muted) }
+.toast { position: fixed; bottom: 32px; left: 50%; translate: -50% 0; z-index: 8; display: flex; align-items: center; gap: 8px; font-size: 14px; background: #34284f; box-shadow: 0 10px 50px #05031588; padding: 12px 20px; border: 1px solid #ffffff2a; border-radius: 24px; white-space: nowrap; animation: rise .3s }
+.toast svg { color: var(--mint) }
+body:has(dialog[open]) { overflow: hidden }
+dialog.modal { position: fixed; color: #fff; padding: 0; width: min(92vw,450px); max-height: 92svh }
+dialog[open] { animation: rise .26s ease-out }
+dialog::backdrop { background: #050310bf; backdrop-filter: blur(7px) }
+.modal-inner { padding: 28px }
+.modal h2 { font-size: 24px; letter-spacing: -.045em }
+.modal p { margin: 15px 0 20px; overflow-wrap: anywhere }
+.modal form { margin-top: 14px }
+.modal form label { margin-top: 13px }
+.modal form input, .modal form select { height: 44px }
+.modal .actions { justify-content: flex-end }
+.danger { background: #a52951 }
+.type button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; height: 40px; font-size: 14px }
+.type button svg { width: 17px }
+.type button:first-child svg { color: var(--rose) }
+.type button:last-child svg { color: var(--mint) }
+@media (max-width: 1040px) {
+  .dashboard .account { display: none }
+}
+@media (max-width: 760px) {
+  .dashboard nav { display: none }
+  .heading { flex-direction: column; align-items: flex-start; margin: 35px 0 18px; gap: 18px }
+  .heading h1 { font-size: 32px }
+  .heading .actions { width: 100%; gap: 8px }
+  .heading .action, .period { padding-inline: 12px; font-size: 13px; gap: 5px; height: 42px; flex: 1 }
+  .notice { margin-top: 20px; font-size: 12px }
+  .dashboard .top .action { padding-inline: 12px; height: 38px; font-size: 13px }
+  .dashboard .top .action svg { width: 15px }
+  .dashboard .top .login { font-size: 13px }
+  .records { padding: 20px 16px }
+  .records h2 { font-size: 18px }
+  .records .action { padding-inline: 12px; font-size: 12px; gap: 6px }
+  .tools { flex-direction: column; align-items: stretch; margin: 17px 0 8px }
+  .search { width: 100% }
+  .search input, .modal form input, .modal form select { font-size: 16px }
+  .tools .tabs button { flex: 1 }
+  th:nth-child(2), th:nth-child(3), td:nth-child(2), td:nth-child(3) { display: none }
+  td:first-child { width: 58% }
+  .record { gap: 8px; font-size: 13px }
+  .record small { display: block; font-size: 10px; color: #b6aec9; font-weight: 400; margin-top: 3px }
+  td { font-size: 12px; padding: 12px 4px 12px 0 }
+  th:last-child, td:last-child { width: 31px }
+  .remove { width: 31px }
+  .modal-inner { padding: 20px }
+}
+@media (max-width: 420px) {
+  .period > svg:first-child, .record > span { display: none }
+  .dashboard .brand { font-size: 19px }
+  .dashboard .top .action svg { display: none }
+  .heading .action, .period { font-size: 12px; padding-inline: 9px }
+  .records .row { gap: 8px }
+}
+@media (max-width: 365px) {
+  .dashboard .top .login { display: none }
+  .records h2 { font-size: 16px }
+  .records .action { font-size: 11px; padding-inline: 9px }
+  .heading .action svg { display: none }
+}

@@ -1,0 +1,134 @@
+@media (max-width: 1120px) {
+  .wrap { width: 89% }
+  .hero { min-height: 480px }
+  .copy h1 { font-size: 6.95vw }
+  .copy p { max-width: 39vw; font-size: 16px }
+  .copy .action { font-size: 14px; padding: 0 20px; height: 50px }
+  .flight { width: 70%; right: -9% }
+  .categories { font-size: 12px }
+  .distribution { grid-template-columns: 40% 1fr; gap: 12px }
+  .donut-center strong { font-size: 20px }
+  .chart-panel h2 { font-size: 18px }
+  .stat-body { gap: 6px }
+}
+@media (max-width: 940px) {
+  .top { height: 78px }
+  .top .actions { gap: 14px }
+  .brand { font-size: 22px }
+  .brand img { width: 31px }
+  .top .action { height: 41px; padding: 0 14px; font-size: 13px }
+  .top nav, .login { font-size: 13px }
+  .top nav { gap: 18px }
+  .hero { min-height: 425px }
+  .copy { padding: 34px 0 50px }
+  .copy p { max-width: 41vw }
+  .copy .actions { gap: 10px; margin-top: 24px }
+  .copy .action { padding-inline: 16px; font-size: 13px; gap: 7px; height: 46px }
+  .copy h1 { margin: 19px 0 15px }
+  .kicker { font-size: 12px }
+  .stat { padding-inline: 20px }
+  .stat-name { font-size: 13px; gap: 9px }
+  .stat strong { font-size: 23px }
+  .analytics { grid-template-columns: 1fr 1fr }
+  .distribution { display: flex; flex-direction: column; gap: 0 }
+  .categories { width: 100%; gap: 7px }
+  .donut { height: 160px; width: 100% }
+  .chart { height: 255px }
+  .chart-panel { padding: 20px }
+  .chart-panel > .row { gap: 6px }
+  .chart-panel h2 { font-size: 16px }
+  .chart-panel .tabs button { padding: 6px 8px }
+  .split { grid-template-columns: .85fr 1.15fr; gap: 28px; padding: 78px 0 }
+  .split h2 { font-size: 36px }
+  .split p { font-size: 14px }
+  .auth { grid-template-columns: 1fr 390px }
+}
+@media (max-width: 760px) {
+  .wrap { width: min(90%,600px) }
+  .top { height: 72px; gap: 6px }
+  .top .actions { gap: 13px }
+  .brand { gap: 5px; font-size: 21px; letter-spacing: -.9px }
+  .brand img { width: 28px }
+  .menu { display: flex; width: 30px }
+  .menu svg { width: 22px; height: 22px }
+  .top nav { display: none }
+  .top nav.open { display: grid; position: absolute; inset: 65px 0 auto; transform: none; padding: 10px; border: 1px solid var(--line); border-radius: 16px; background: #17142b; box-shadow: 0 20px 40px #0006; font-size: 15px; gap: 0 }
+  .top nav a { padding: 13px 10px }
+  .landing .top .action { padding: 0 12px; font-size: 12px; height: 36px; gap: 4px }
+  .landing .top .action svg { width: 15px }
+  .hero { display: flex; flex-direction: column; min-height: 0; padding-bottom: 0 }
+  .copy { padding: 36px 0 0; text-align: center }
+  .copy h1 { font-size: clamp(50px,11.9vw,76px); margin: 20px 0 16px; letter-spacing: -.067em; line-height: 1.04 }
+  .copy p { font-size: 16px; max-width: min(88vw,410px); margin-inline: auto; line-height: 1.55 }
+  .copy .actions { justify-content: center; margin-top: 23px }
+  .copy .action { font-size: 14px; padding-inline: 19px; height: 48px }
+  .hero .flight { position: relative; inset: auto; width: 115%; margin: 10px -7.5% -6%; transform: translateX(-3%) }
+  .ship img { mask-image: linear-gradient(90deg,transparent,#000 13%,#000 94%,transparent),linear-gradient(transparent,#000 12%,#000 78%,transparent) }
+  .surface { border-radius: 21px }
+  .stats { padding: 6px 20px; display: block }
+  .stat { display: flex; align-items: center; justify-content: space-between; gap: 9px; padding: 16px 0 }
+  .stat + .stat { border: none; border-top: 1px solid var(--line) }
+  .stat-body { flex: 1; margin: 0; gap: 12px; justify-content: flex-end; text-align: right }
+  .stat strong { font-size: 20px }
+  .stat-name { flex-shrink: 0; gap: 10px; font-size: 13px }
+  .stat-name span { width: 30px; height: 30px; border-radius: 9px }
+  .stat-name svg { width: 17px }
+  .spark { width: 28%; max-width: 78px }
+  .analytics { display: block }
+  .chart-panel + .chart-panel { border-left: none; border-top: 1px solid var(--line) }
+  .chart-panel h2 { font-size: 18px }
+  .chart-panel .tabs button { padding: 7px 12px }
+  .chart { height: 182px }
+  .distribution { display: grid; grid-template-columns: 40% 1fr; gap: 12px; min-height: 180px; padding-top: 8px }
+  .donut { height: 175px }
+  .donut-center { font-size: 10px }
+  .categories { gap: 10px }
+  .preview-bottom { font-size: 12px; gap: 12px; padding: 16px 7px }
+  .split { display: block; padding: 62px 0; scroll-margin: 0 }
+  .split h2 { margin: 12px 0 36px; font-size: 39px }
+  li { gap: 17px }
+  li h3 { font-size: 18px }
+  summary { font-size: 16px }
+  .final-cta { flex-direction: column; padding: 50px 14px; text-align: center }
+  .final-cta h2 { font-size: 36px }
+  footer { padding: 32px 0; flex-wrap: wrap }
+  footer small { order: 3; width: 100% }
+  .auth { display: block; max-width: 455px; padding: 28px 0 }
+  .auth-side { margin-bottom: 30px }
+  .auth-side .flight { display: none }
+  .auth-box h1 { font-size: 29px }
+  input, select { font-size: 16px }
+}
+@media (max-width: 480px) {
+  .landing .top .action { display: none }
+  .landing .top .login { font-size: 14px }
+  .hero .flight { width: 128%; margin: 9px -14% -6% }
+  .copy { padding-top: 25px }
+  .copy h1 { font-size: 13vw }
+  .copy .action { font-size: 13px; padding-inline: 17px }
+  .stat-name { font-size: 12px; gap: 7px }
+  .stats { padding-inline: 15px }
+  .stat strong { font-size: 18px }
+  .stat-body { gap: 8px }
+  .chart-panel { padding-inline: 15px }
+  .chart-panel h2 { font-size: 16px }
+  .categories { font-size: 11px }
+  .distribution { gap: 8px }
+  .donut-center { font-size: 9px }
+  .donut-center strong { font-size: 18px }
+  .preview-bottom span { display: none }
+}
+@media (max-width: 376px) {
+  .copy .action { font-size: 12px; padding-inline: 13px; gap: 6px; height: 44px }
+  .copy p { font-size: 15px }
+  .spark { display: none }
+  .distribution { display: flex; flex-direction: column }
+  .categories { font-size: 12px }
+  .demo-label { font-size: 10px; padding-inline: 7px }
+  .chart-panel h2 { font-size: 15px }
+  .split h2, .final-cta h2 { font-size: 32px }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto }
+  *, *::before, *::after { animation: none !important; transition: none !important }
+}

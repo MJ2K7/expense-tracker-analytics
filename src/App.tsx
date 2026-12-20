@@ -1,33 +1,225 @@
-import { useEffect, useMemo, useState } from 'react';
-import { supabase } from './lib/supabase';
-import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis, PieChart, Pie, Cell } from 'recharts';
-import { Wallet, TrendingUp, TrendingDown, Plus, Search, Download, Trash2, LayoutDashboard, ArrowLeftRight, ChartNoAxesCombined, Settings, Utensils, Car, ShoppingBag, House, HeartPulse, GraduationCap, CalendarDays, X } from 'lucide-react';
-type Tx={id:string;title:string;category:string;date:string;amount:number;type:'expense'|'income'};
+import { useEffect, useMemo, useRef, useState } from 'react'
+import {
+  ArrowDownLeft, ArrowUpRight, CalendarDays, ChevronDown, Download, LogOut, Plus,
+  Search, Trash2, X, Utensils, Car, ShoppingBag, House, HeartPulse,
+  GraduationCap, Clapperboard, Receipt, Wallet, Banknote, Check
+} from 'lucide-react'
+import { supabase } from './lib/supabase'
+import { Brand } from './Brand'
+import { categories, colors, exportRows, localDate, money, periods, samples, summary } from './finance'
+import type { Tx, Period } from './finance'
+import Insights from './Insights'
+import './dashboard.css'
 
-const cats=['Food & Dining','Transport','Shopping','Housing','Bills','Health','Education','Entertainment','Other'], colors=['#7969ed','#41b89a','#f2ad55','#5b9be8','#e879a9','#8b9aaa','#e58c63','#58b6ca','#a78bfa'];
-const money=(n:number)=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format(n);
-const icons:Record<string,any>={'Food & Dining':Utensils,Transport:Car,Shopping:ShoppingBag,Housing:House,Health:HeartPulse,Education:GraduationCap};
-export default function App({userId,userEmail,onSignOut}:{userId:string;userEmail:string;onSignOut:()=>void}){
- const [items,setItems]=useState<Tx[]>([]);
- const [loading,setLoading]=useState(true);
- useEffect(()=>{let active=true;(async()=>{const {data,error}=await supabase.from('transactions').select('*').eq('user_id',userId).order('date',{ascending:false});if(active){if(error)console.error(error);else setItems((data||[]).map((t:any)=>({...t,amount:Number(t.amount)})));setLoading(false);}})();return()=>{active=false}},[userId]);
- const [period,setPeriod]=useState('This month'),[query,setQuery]=useState(''),[filter,setFilter]=useState('All'),[modal,setModal]=useState(false);
- const [form,setForm]=useState({title:'',amount:'',category:cats[0],date:new Date().toISOString().slice(0,10),type:'expense' as 'expense'|'income'});
- const addToCloud=async(tx:Omit<Tx,'id'>)=>{const {data,error}=await supabase.from('transactions').insert({...tx,user_id:userId}).select().single();if(error){alert('Could not save transaction: '+error.message);return;}setItems(current=>[...current,{...data,amount:Number(data.amount)}]);};
- const removeFromCloud=async(id:string)=>{const {error}=await supabase.from('transactions').delete().eq('id',id).eq('user_id',userId);if(error){alert('Could not delete transaction: '+error.message);return;}setItems(current=>current.filter(x=>x.id!==id));};
- const list=items.filter(t=>period==='All time'||t.date.slice(0,7)===new Date().toISOString().slice(0,7));
- const income=list.filter(t=>t.type==='income').reduce((s,t)=>s+t.amount,0),expense=list.filter(t=>t.type==='expense').reduce((s,t)=>s+t.amount,0);
- const breakdown=cats.map(c=>({name:c,value:list.filter(t=>t.type==='expense'&&t.category===c).reduce((s,t)=>s+t.amount,0)})).filter(x=>x.value);
- const trend=useMemo(()=>Array.from({length:6},(_,i)=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-5+i);const k=d.toISOString().slice(0,7),a=items.filter(t=>t.date.slice(0,7)===k);return{month:d.toLocaleDateString('en-IN',{month:'short'}),Income:a.filter(t=>t.type==='income').reduce((s,t)=>s+t.amount,0),Expenses:a.filter(t=>t.type==='expense').reduce((s,t)=>s+t.amount,0)}}),[items]);
- const visible=list.filter(t=>(filter==='All'||t.type===filter.toLowerCase())&&(t.title+' '+t.category).toLowerCase().includes(query.toLowerCase())).sort((a,b)=>b.date.localeCompare(a.date));
- const add=async(e:React.FormEvent)=>{e.preventDefault();const amount=Number(form.amount);if(!form.title.trim()||!Number.isFinite(amount)||amount<=0)return;await addToCloud({...form,title:form.title.trim(),amount,category:form.type==='income'?'Income':form.category});setModal(false);setForm({...form,title:'',amount:''})};
- const csv=()=>{const data=[['Title','Category','Date','Type','Amount'],...items.map(t=>[t.title,t.category,t.date,t.type,String(t.amount)])].map(r=>r.map(v=>'"'+v.replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/csv'}));a.download='savingwise-transactions.csv';a.click();URL.revokeObjectURL(a.href)};
- return <div className="shell"><aside className="sidebar"><div className="brand"><span className="brand-icon"><Wallet/></span>Savingwise</div><div className="workspace"><b className="avatar">T</b><span><strong>My workspace</strong><small>{userEmail}</small></span></div><small className="nav-title">WORKSPACE</small><nav><a className="active"><LayoutDashboard/>Overview</a><a href="#transactions"><ArrowLeftRight/>Transactions</a><a href="#analytics"><ChartNoAxesCombined/>Analytics</a></nav><div className="side-bottom"><a><Settings/>Settings</a><div className="profile"><b className="avatar">T</b><span><strong>{userEmail.split('@')[0]}</strong><small>Personal account</small></span></div></div></aside>
- <main><header><div className="crumb">Workspace <span>/</span> <b>Overview</b></div><div className="header-right"><span><CalendarDays size={16}/>{new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}</span><button className="export" onClick={onSignOut}>Sign out</button><button className="primary" onClick={()=>setModal(true)}><Plus size={17}/> Add transaction</button></div></header>
- <section className="welcome"><div><small className="eyebrow">YOUR FINANCES AT A GLANCE</small><h1>Welcome back <i>✦</i></h1><p>Here's what's happening with your money.</p></div><select value={period} onChange={e=>setPeriod(e.target.value)}><option>This month</option><option>All time</option></select></section>
- <section className="stats">{[{name:'Total balance',value:money(income-expense),icon:Wallet,sub:'Income minus expenses',tone:'violet'},{name:'Total income',value:money(income),icon:TrendingUp,sub:'Money in',tone:'green'},{name:'Total expenses',value:money(expense),icon:TrendingDown,sub:'Money out',tone:'orange'},{name:'Saving rate',value:(income?Math.max(0,Math.round((income-expense)/income*100)):0)+'%',icon:Wallet,sub:'Of your total income',tone:'blue'}].map(s=><article className="stat" key={s.name}><div className="stat-head">{s.name}<span className={'stat-icon '+s.tone}><s.icon size={18}/></span></div><h2>{s.value}</h2><small>{s.sub}</small></article>)}</section>
- <section className="analytics" id="analytics"><article className="panel"><div className="panel-title"><div><h3>Cash flow</h3><p>Income vs expenses over time</p></div><span className="legend"><i className="green-dot"/> Income <i className="purple-dot"/> Expenses</span></div><div className="chart"><ResponsiveContainer width="100%" height="100%"><AreaChart data={trend}><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#41b89a" stopOpacity={.2}/><stop offset="100%" stopColor="#41b89a" stopOpacity={0}/></linearGradient><linearGradient id="p" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#7969ed" stopOpacity={.2}/><stop offset="100%" stopColor="#7969ed" stopOpacity={0}/></linearGradient></defs><CartesianGrid strokeDasharray="3 5" vertical={false} stroke="#edf0f5"/><XAxis dataKey="month" axisLine={false} tickLine={false}/><YAxis axisLine={false} tickLine={false} tickFormatter={v=>v>=1000?v/1000+'k':v}/><Tooltip formatter={(v:any)=>money(Number(v))}/><Area dataKey="Income" stroke="#41b89a" fill="url(#g)" strokeWidth={2.5}/><Area dataKey="Expenses" stroke="#7969ed" fill="url(#p)" strokeWidth={2.5}/></AreaChart></ResponsiveContainer></div></article>
- <article className="panel"><div className="panel-title"><div><h3>Spending breakdown</h3><p>Where your money goes</p></div></div>{breakdown.length?<><div className="donut"><ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={breakdown} dataKey="value" nameKey="name" innerRadius={58} outerRadius={82} paddingAngle={3}>{breakdown.map(x=><Cell key={x.name} fill={colors[cats.indexOf(x.name)]}/>)}</Pie><Tooltip formatter={(v:any)=>money(Number(v))}/></PieChart></ResponsiveContainer><div className="donut-center"><b>{money(expense)}</b><small>Total spent</small></div></div><div className="cat-list">{breakdown.slice(0,5).map(x=><div key={x.name}><span><i style={{background:colors[cats.indexOf(x.name)]}}/>{x.name}</span><b>{money(x.value)}</b></div>)}</div></>:<p className="empty">No expenses yet. Add a transaction to see your breakdown.</p>}</article></section>
- <section className="panel transactions" id="transactions"><div className="panel-title"><div><h3>Recent transactions</h3><p>A look at your latest activity</p></div><button className="export" onClick={csv}><Download size={15}/> Export CSV</button></div><div className="tools"><label className="search"><Search size={16}/><input placeholder="Search transactions..." value={query} onChange={e=>setQuery(e.target.value)}/></label><div className="filters">{['All','Expense','Income'].map(f=><button key={f} className={filter===f?'selected':''} onClick={()=>setFilter(f)}>{f}</button>)}</div></div><div className="table-wrap">{loading?<p className="empty">Loading your transactions…</p>:<table><thead><tr><th>TRANSACTION</th><th>CATEGORY</th><th>DATE</th><th>AMOUNT</th><th/></tr></thead><tbody>{visible.map(t=>{const Icon=icons[t.category]||Wallet;return <tr key={t.id}><td><span className="tx-name"><i className={t.type}><Icon size={17}/></i><b>{t.title}</b></span></td><td><span className="pill">{t.category}</span></td><td>{new Date(t.date+'T00:00:00').toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})}</td><td className={t.type==='income'?'amount-in':'amount-out'}>{t.type==='income'?'+':'−'}{money(t.amount)}</td><td><button className="delete" title="Delete transaction" onClick={()=>removeFromCloud(t.id)}><Trash2 size={15}/></button></td></tr>})}</tbody></table>}{!loading&&!visible.length&&<p className="empty">No transactions yet. Add your first transaction to get started.</p>}</div><div className="table-footer">Showing <b>{visible.length}</b> of <b>{list.length}</b> transactions <span>Synced securely to your account</span></div></section><footer>Made for mindful money management · Savingwise Analytics</footer></main>
- {modal&&<div className="overlay" onMouseDown={e=>{if(e.target===e.currentTarget)setModal(false)}}><form className="modal" onSubmit={add}><div className="modal-head"><div><h2>Add transaction</h2><p>Keep your money records up to date.</p></div><button type="button" className="close" onClick={()=>setModal(false)}><X/></button></div><label>Transaction type</label><div className="type-switch"><button type="button" className={form.type==='expense'?'chosen':''} onClick={()=>setForm({...form,type:'expense'})}>Expense</button><button type="button" className={form.type==='income'?'chosen':''} onClick={()=>setForm({...form,type:'income'})}>Income</button></div><label>Description</label><input required maxLength={70} placeholder="e.g. Grocery shopping" value={form.title} onChange={e=>setForm({...form,title:e.target.value})}/><label>Amount (₹)</label><input required type="number" min="0.01" step="0.01" value={form.amount} placeholder="0.00" onChange={e=>setForm({...form,amount:e.target.value})}/>{form.type==='expense'&&<><label>Category</label><select value={form.category} onChange={e=>setForm({...form,category:e.target.value})}>{cats.map(c=><option key={c}>{c}</option>)}</select></>}<label>Date</label><input required type="date" value={form.date} onChange={e=>setForm({...form,date:e.target.value})}/><div className="modal-actions"><button type="button" className="cancel" onClick={()=>setModal(false)}>Cancel</button><button className="primary"><Plus size={16}/>Save transaction</button></div></form></div>}</div>
+const icons = [Utensils,Car,ShoppingBag,House,Receipt,HeartPulse,GraduationCap,Clapperboard,Wallet]
+type User = { id: string; email?: string }
+type Popup = 'add' | Tx | null
+
+export default function App({user}: {user?:User}) {
+  const [rows,setRows] = useState<Tx[]>(()=> user ? [] : samples())
+  const [loading,setLoading] = useState(!!user)
+  const [failed,setFailed] = useState(false)
+  const [retry,setRetry] = useState(0)
+  const [query,setQuery] = useState('')
+  const [period,setPeriod] = useState<Period>('This month')
+  const [filter,setFilter] = useState('All')
+  const [popup,setPopup] = useState<Popup>(null)
+  const [type,setType] = useState<Tx['type']>('expense')
+  const [busy,setBusy] = useState(false)
+  const [error,setError] = useState('')
+  const [message,setMessage] = useState('')
+  const dialog = useRef<HTMLDialogElement>(null)
+  const userId = user?.id
+  const today = localDate()
+
+  useEffect(()=>{
+    if (!userId) return
+    let current = true
+    async function load() {
+      setLoading(true)
+      setFailed(false)
+      try {
+        const result: Tx[] = []
+        const size = 500
+        for (let start=0; ; start+=size) {
+          const { data,error } = await supabase.from('transactions')
+            .select('id,title,category,date,amount,type').eq('user_id',userId)
+            .order('date',{ascending:false}).order('id').range(start,start+size-1)
+          if (!current) return
+          if (error) throw error
+          result.push(...(data as Tx[]).map(t=>({...t,amount:Number(t.amount)})))
+          if (data.length<size) break
+        }
+        setRows(result)
+      } catch {
+        if (current) setFailed(true)
+      } finally {
+        if (current) setLoading(false)
+      }
+    }
+    load()
+    return ()=>{current=false}
+  }, [userId,retry])
+
+  useEffect(()=>{
+    setError('')
+    if (popup) dialog.current?.showModal()
+    else dialog.current?.close()
+  },[popup])
+
+  useEffect(()=>{
+    if (!message) return
+    const timer = setTimeout(()=>setMessage(''),3500)
+    return ()=>clearTimeout(timer)
+  },[message])
+
+  const data = useMemo(()=>summary(rows,period),[rows,period,today])
+  const visible = data.list.filter(t=>(filter==='All' || t.type===filter.toLowerCase())
+    && (t.title+' '+t.category).toLowerCase().includes(query.trim().toLowerCase()))
+    .sort((a,b)=>b.date.localeCompare(a.date))
+
+  async function add(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    if (busy) return
+    const form = new FormData(e.currentTarget)
+    const tx = {
+      title:String(form.get('title')).trim(), amount:Number(form.get('amount')),
+      date:String(form.get('date')), category:type==='income' ? 'Income' : String(form.get('category')), type
+    }
+    if (!tx.title || !Number.isFinite(tx.amount) || tx.amount<=0) {
+      setError('Enter a description and a positive amount.')
+      return
+    }
+    setBusy(true)
+    setError('')
+    try {
+      let next: Tx
+      if (userId) {
+        const { data:saved, error } = await supabase.from('transactions').insert({...tx,user_id:userId}).select().single()
+        if (error) throw error
+        next = {...saved,amount:Number(saved.amount)}
+      } else {
+        next = {...tx,id:'demo-'+crypto.randomUUID()}
+      }
+      setRows(prev=>[next,...prev])
+      if (!summary([next],period).list.length) setPeriod('All time')
+      setQuery('')
+      setFilter('All')
+      setPopup(null)
+      setMessage(userId ? 'Transaction saved' : 'Transaction added to demo')
+    } catch {
+      setError('Could not save your transaction. Please try again.')
+    } finally { setBusy(false) }
+  }
+
+  async function remove(tx: Tx) {
+    if (busy) return
+    setBusy(true)
+    setError('')
+    try {
+      if (userId) {
+        const { error } = await supabase.from('transactions').delete().eq('id',tx.id).eq('user_id',userId)
+        if (error) throw error
+      }
+      setRows(prev=>prev.filter(t=>t.id!==tx.id))
+      setPopup(null)
+      setMessage('Transaction deleted')
+    } catch {
+      setError('Could not delete this transaction. Please try again.')
+    } finally { setBusy(false) }
+  }
+
+  async function leave() {
+    if (userId) {
+      const {error} = await supabase.auth.signOut()
+      if (error) { setMessage('Sign out failed. Please try again.'); return }
+    }
+    location.hash='home'
+  }
+
+  return <div className="dashboard">
+    <header className="top wrap">
+      <Brand href={user ? '#overview' : '#home'}/>
+      <nav aria-label="Dashboard">
+        <button onClick={()=>window.scrollTo({top:0})}>Overview</button>
+        <button onClick={()=>document.getElementById('transactions')?.scrollIntoView()}>Transactions</button>
+      </nav>
+      <div className="actions">
+        {user ? <span className="account" title={user.email}>{user.email}</span> : <a className="login" href="#signup">Sign up</a>}
+        <button className="action secondary" onClick={leave}><LogOut/>{user ? 'Sign out' : 'Exit demo'}</button>
+      </div>
+    </header>
+    <main className="wrap" id="overview">
+      {!user && <div className="notice"><span className="demo-label">Live demo</span>Sample data only. Changes reset when you leave.</div>}
+      <div className="row heading">
+        <h1>Overview</h1>
+        <div className="actions">
+          <label className="period"><CalendarDays size={16}/>{period}<ChevronDown size={15}/>
+            <select aria-label="Summary period" value={period} onChange={e=>setPeriod(e.target.value as Period)}>
+              {periods.map(p=><option key={p}>{p}</option>)}
+            </select>
+          </label>
+          <button className="action primary" disabled={loading || failed} onClick={()=>{setType('expense');setPopup('add')}}><Plus/>Add transaction</button>
+        </div>
+      </div>
+      {loading ? <div className="surface empty" role="status">Loading your transactions…</div> :
+        failed ? <div className="surface empty" role="alert">We couldn’t load your transactions.<button className="action secondary" onClick={()=>setRetry(retry+1)}>Retry</button></div> :
+        <>
+          <div className="surface"><Insights data={data}/></div>
+          <section className="records surface" id="transactions">
+            <div className="row"><h2>Transactions</h2><button className="action secondary" title="Export all transactions" disabled={!rows.length} onClick={()=>exportRows(rows)}><Download/> Export CSV</button></div>
+            <div className="row tools">
+              <label className="search"><Search size={18}/><input aria-label="Search transactions" type="search" placeholder="Search transactions" value={query} onChange={e=>setQuery(e.target.value)}/></label>
+              <div className="tabs">{['All','Expense','Income'].map(f=><button key={f} aria-pressed={filter===f} onClick={()=>setFilter(f)}>{f}</button>)}</div>
+            </div>
+            {visible.length ? <table>
+              <thead><tr><th>Description</th><th>Category</th><th>Date</th><th>Amount</th><th aria-label="Actions"/></tr></thead>
+              <tbody>{visible.map(tx=>{
+                const idx = categories.indexOf(tx.category)
+                const income = tx.type==='income'
+                const Icon = income ? Banknote : icons[idx] || Wallet
+                const color = income ? '#49e2b0' : colors[idx] || colors[8]
+                const date = new Date(tx.date+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})
+                return <tr key={tx.id}>
+                  <td><div className="record"><span style={{background:color+'1a',color}}><Icon size={18}/></span>
+                    <div>{tx.title}<small>{tx.category} · {date}</small></div></div></td>
+                  <td>{tx.category}</td><td>{date}</td>
+                  <td className={income ? 'in' : 'out'}>{income ? '+' : '−'}{money(tx.amount)}</td>
+                  <td><button className="icon remove" aria-label={'Delete '+tx.title} onClick={()=>setPopup(tx)}><Trash2/></button></td>
+                </tr>
+              })}</tbody>
+            </table> : <div className="empty"><Receipt/>{data.list.length ? 'No matches. Try another search or filter.' : 'No transactions in this period. Add an entry or change the period.'}</div>}
+            <div className="table-note">Showing {visible.length} of {data.list.length} transactions</div>
+          </section>
+        </>}
+    </main>
+    {message && <div className="toast" role="status"><Check size={16}/>{message}</div>}
+    <dialog ref={dialog} className="surface modal" aria-labelledby="modal-title" onCancel={e=>{e.preventDefault();if(!busy)setPopup(null)}}
+      onClick={e=>{if(e.target===dialog.current && !busy)setPopup(null)}}>
+      {popup && <div className="modal-inner">
+        <div className="row">
+          <h2 id="modal-title">{popup==='add' ? 'Add transaction' : 'Delete transaction?'}</h2>
+          <button className="icon" disabled={busy} aria-label="Close" onClick={()=>setPopup(null)}><X/></button>
+        </div>
+        {popup==='add' ? <form onSubmit={add}>
+          <div className="tabs type">
+            <button type="button" aria-pressed={type==='expense'} onClick={()=>setType('expense')}><ArrowUpRight/>Expense</button>
+            <button type="button" aria-pressed={type==='income'} onClick={()=>setType('income')}><ArrowDownLeft/>Income</button>
+          </div>
+          <label>Description<input name="title" required maxLength={70} placeholder={type==='income' ? 'e.g. Salary' : 'e.g. Groceries'}/></label>
+          <label>Amount (₹)<input name="amount" type="number" inputMode="decimal" required min="0.01" max="9999999999.99" step="0.01" placeholder="0.00"/></label>
+          {type==='expense' && <label>Category<select name="category">{categories.map(c=><option key={c}>{c}</option>)}</select></label>}
+          <label>Date<input name="date" type="date" defaultValue={today} required/></label>
+          {error && <p role="alert">{error}</p>}
+          <button disabled={busy} className="action primary">{busy ? 'Saving…' : 'Save transaction'}<Check/></button>
+        </form> : <>
+          <p>Remove “{popup.title}” for {money(popup.amount)}? This action is permanent.</p>
+          {error && <p role="alert">{error}</p>}
+          <div className="actions"><button disabled={busy} className="action secondary" onClick={()=>setPopup(null)}>Cancel</button>
+            <button disabled={busy} className="action danger" onClick={()=>remove(popup)}>Delete</button>
+          </div>
+        </>}
+      </div>}
+    </dialog>
+  </div>
 }
