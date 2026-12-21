@@ -1,0 +1,5 @@
+{
+  "git": {
+    "deploymentEnabled": { "python-migration": false }
+  }
+}

@@ -1,0 +1,6 @@
+<label>Description<input name="title" required maxlength="70" placeholder="e.g. Groceries" autofocus></label>
+<label>Amount (₹)<input name="amount" required type="number" inputmode="decimal" min=".01" max="9999999999.99" step=".01" placeholder="0.00"></label>
+<label class="expense-field">Category<select name="category">
+  {% for c in categories %}<option>{{ c }}</option>{% endfor %}
+</select></label>
+<label>Date<input type="date" name="day" value="{{ day }}" required></label>

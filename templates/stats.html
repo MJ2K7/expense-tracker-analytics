@@ -1,0 +1,17 @@
+<div class="stats">
+  {% for name,tone,icon,total,path in cards %}
+  <section class="stat {{ tone }}">
+    <div class="stat-name"><span><i class="material-icons" aria-hidden="true">{{ icon }}</i></span>{{ name }}</div>
+    <div class="stat-body">
+      <strong>{{ money(total) }}</strong>
+      <svg viewBox="0 0 110 54" class="spark" aria-hidden="true">
+        <defs><linearGradient id="{{ tone }}" x2="0" y2="1">
+          <stop stop-color="currentColor" stop-opacity=".38"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/>
+        </linearGradient></defs>
+        <path fill="url(#{{ tone }})" d="{{ path }} V54 H0 Z"/>
+        <path class="trace" d="{{ path }}" pathLength="1" fill="none" stroke="currentColor" stroke-width="2.5"/>
+      </svg>
+    </div>
+  </section>
+  {% endfor %}
+</div>

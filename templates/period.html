@@ -1,0 +1,6 @@
+<label class="period">
+  <span>{{ current }}</span>⌄
+  <select aria-label="Summary period">
+    {% for p in periods %}<option {% if p == current %}selected{% endif %}>{{ p }}</option>{% endfor %}
+  </select>
+</label>

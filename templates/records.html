@@ -1,0 +1,22 @@
+{% if page %}
+<table>
+  <thead><tr><th>Description</th><th>Category</th><th>Date</th><th>Amount</th><th aria-label="Actions"></th></tr></thead>
+  <tbody>
+  {% for row in page %}
+    {% set income = row.type == 'income' %}
+    <tr>
+      <td><div class="record">
+        <span style="background:{{ row.color }}1a;color:{{ row.color }}"><i class="material-icons">{{ row.icon }}</i></span>
+        <div>{{ row.title }}<small>{{ row.category }} · {{ row.day }}</small></div>
+      </div></td>
+      <td>{{ row.category }}</td><td>{{ row.day }}</td>
+      <td class="{{ 'in' if income else 'out' }}">{{ '+' if income else '−' }}{{ money(row.amount) }}</td>
+      <td><button class="icon remove" aria-label="Delete {{ row.title }}" data-remove="{{ row.id }}"><i class="material-icons">delete_outline</i></button></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+  <div class="empty">{{ 'No matches. Try another search or filter.' if total else 'No transactions in this period. Add an entry or change the period.' }}</div>
+{% endif %}
+<div class="table-note">Showing {{ page|length }} of {{ total }} transactions</div>

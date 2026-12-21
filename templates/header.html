@@ -1,0 +1,13 @@
+<header class="top wrap">
+  {% include "brand.html" %}
+  <nav aria-label="Dashboard"><a href="#overview">Overview</a><a href="#transactions">Transactions</a></nav>
+  <div class="actions">
+    {% if account %}
+      <span class="account">{{ account.email }}</span>
+      <form class="logout" action="/logout" method="post"><button class="action secondary">Sign out</button></form>
+    {% else %}
+      <a class="login" href="/signup">Sign up</a>
+      <a class="action secondary" href="/">Exit demo</a>
+    {% endif %}
+  </div>
+</header>

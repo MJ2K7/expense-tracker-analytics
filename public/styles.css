@@ -196,7 +196,7 @@ details[open] svg { transform: rotate(45deg) }
 details p { padding-bottom: 22px; animation: rise .3s }
 .final-cta {
   display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 70px 7%;
-  background: linear-gradient(90deg,#21183b 5%,#1a103290 64%,#27134582),url('/launch.webp') center 85%/cover;
+  background: linear-gradient(90deg,#21183b 5%,#1a103290 64%,#27134582),url('/static/launch.webp') center 85%/cover;
   border-color: #ffffff21;
 }
 .final-cta h2 { margin: 0 }
@@ -237,11 +237,5 @@ form p[role=alert], .modal p[role=alert] { color: #ffabc3; margin-top: 14px; fon
 }
 @keyframes trace { from { stroke-dashoffset: 1 } to { stroke-dashoffset: 0 } }
 
-@font-face {
-  font-family: Rupee;
-  src: url('@fontsource/inter/files/inter-latin-ext-600-normal.woff2') format('woff2');
-  font-weight: 400 700;
-  font-display: swap;
-  unicode-range: U+20B9;
-}
 .copy p { text-wrap: balance }
+

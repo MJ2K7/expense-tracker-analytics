@@ -1,44 +1,50 @@
-# Savingwise — Personal Finance & Expense Analytics
+# Savingwise
 
-A responsive expense analytics dashboard with email/password accounts and private cloud-saved transactions.
+Track income and expenses in rupees. Compare cash flow over 3, 6 or 12 months, explore spending by category and export your history as a spreadsheet-friendly CSV.
 
-## Features
-- Email sign-up, login, and logout through Supabase Auth.
-- User-specific transaction records stored in Supabase Postgres with Row Level Security.
-- Income and expense tracking, category breakdowns, six-month cash-flow chart.
-- Search/filter transactions and CSV export.
-- Responsive layout and Indian Rupee formatting.
+This branch uses Python 3.12, NiceGUI, Jinja and Supabase. The original rocket illustration, responsive styles and motion are bundled locally. Browser helpers handle pointer motion, menu controls, password visibility and old links. Python handles accounts, transactions, filtering, charts and exports.
 
-## Setup
+## Run locally
 
-Requirements: Node.js 18+ and npm.
+From the project folder in a regular Windows terminal, run
 
-1. Create a free project at [Supabase](https://supabase.com/).
-2. In the Supabase SQL Editor, run the contents of `supabase/schema.sql`.
-3. In Supabase Authentication settings, configure your site's Site URL and allowed redirect URLs after deployment.
-4. Copy your Project URL and publishable key from Project Settings → API Keys.
-5. Create a local `.env` file using `.env.example` and fill in those two values.
-
-```bash
-npm install
-npm run dev
+```powershell
+py -3.12 -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+.venv\Scripts\python main.py
 ```
 
-## Environment variables
+On macOS or Linux, run
 
-- `VITE_SUPABASE_URL`
-- `VITE_SUPABASE_PUBLISHABLE_KEY`
+```sh
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python main.py
+```
 
-Never put a Supabase service-role key in frontend code. The publishable key is designed for browser use when Row Level Security is enabled.
+Open [Savingwise](http://127.0.0.1:8080) and choose **Try live demo**. Demo data stays in the current server session and resets when you reload or leave. Use sample entries only. Dates use India Standard Time.
 
-## Deploy to Vercel
+## Connect accounts
 
-Import this GitHub repository into Vercel, set the two environment variables above for Production (and Preview if desired), then deploy. Vercel will assign a public `.vercel.app` address. A purchased custom domain can be connected later in Vercel → Project Settings → Domains.
+Copy `.env.example` to `.env` and set `SUPABASE_PUBLISHABLE_KEY` to the project's publishable key. Restart the app. The existing `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` variables also work. Keep credentials out of Git and use only the publishable or legacy anon key.
 
-## Data and privacy
+The existing Savingwise database already has the required table. For a **new** Supabase project only, use `supabase/schema.sql`, enable email/password authentication, grant the authenticated role SELECT, INSERT and DELETE on public.transactions, and set the Auth Site URL for the confirmation email. After confirmation, return to the Python site and log in.
 
-Transactions are stored in the Supabase database and protected by row-level security policies so signed-in users can access only their own rows. Email confirmation may be required depending on your Supabase Auth settings. Savingwise does not connect to banks or process payments.
+Each request uses the signed-in user's access token. Row-level security controls ownership. A random HttpOnly cookie identifies a server-side session. Sessions expire after 24 hours or when the server restarts. Saved transactions remain in Supabase.
 
-## Tech stack
+## Run tests
 
-React 18, TypeScript, Vite, Supabase Auth + Postgres, Recharts, Lucide React, CSS.
+With the virtual environment active, run `python -m unittest discover -s tests`. Tests use fake account responses and make no network calls.
+
+## Hosting
+
+Run one persistent Python process with WebSocket support. The Dockerfile starts this process on port 8080 and accepts a host-provided PORT. Use HTTPS and set PUBLIC_ORIGIN to the exact public origin behind a reverse proxy. Forward the Host and WebSocket upgrade headers. Keep this deployment to one instance because sessions and live views are stored in memory.
+
+```sh
+docker build -t savingwise .
+docker run --rm --env-file .env -p 127.0.0.1:8080:8080 savingwise
+```
+
+The migration branch opts out of Vercel Git previews. Keep production on its current branch until the Python host and real sign-in have been checked.
+
+Inter is bundled under the SIL Open Font License in `public/Inter-LICENSE.txt`.

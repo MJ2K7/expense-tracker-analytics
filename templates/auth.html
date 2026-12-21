@@ -1,0 +1,32 @@
+<main class="auth wrap">
+  <div class="auth-side">{% include "brand.html" %}{% include "flight.html" %}</div>
+  <section class="auth-box surface">
+    <a class="back" href="/">← Back home</a>
+    {% if sent %}
+      <h1>Check your inbox</h1>
+      <p>Follow the confirmation link in your email, then come back to log in.</p>
+      <a href="/login" class="action primary">Go to login →</a>
+    {% else %}
+      <h1>{{ 'Create your account' if signup else 'Welcome back' }}</h1>
+      <p>{{ 'Start tracking your money with Savingwise.' if signup else 'Log in to your Savingwise dashboard.' }}</p>
+      <form method="post" action="/account/{{ 'signup' if signup else 'login' }}">
+        <label>Email address<input type="email" name="email" required maxlength="254" autocomplete="email" placeholder="you@example.com"></label>
+        <label for="password">Password</label>
+        <div class="password">
+          <input id="password" name="password" type="password" required minlength="6" maxlength="256"
+                 autocomplete="{{ 'new' if signup else 'current' }}-password" placeholder="At least 6 characters">
+          <button type="button" aria-label="Show password" class="icon" data-password><i class="material-icons">visibility</i></button>
+        </div>
+        {% if not configured %}
+          <p role="alert">Account access is unavailable. You can still <a href="/demo">try the demo</a>.</p>
+        {% elif error %}<p role="alert">{{ error }}</p>{% endif %}
+        <button class="action primary" {% if not configured %}disabled{% endif %}>{{ 'Create account' if signup else 'Log in' }} →</button>
+        <p class="auth-switch">
+          {% if signup %}Already have an account? <a href="/login">Log in</a>
+          {% else %}New to Savingwise? <a href="/signup">Create account</a>{% endif %}
+        </p>
+      </form>
+    {% endif %}
+    <small>Private records. No bank connection needed.</small>
+  </section>
+</main>
