@@ -20,7 +20,7 @@ document.addEventListener('click', e => {
     const show = field.type === 'password'
     field.type = show ? 'text' : 'password'
     reveal.setAttribute('aria-label', show ? 'Hide password' : 'Show password')
-    reveal.firstElementChild.textContent = show ? 'visibility_off' : 'visibility'
+    reveal.firstElementChild.textContent = document.body.classList.contains('web') ? (show ? '◎' : '◉') : (show ? 'visibility_off' : 'visibility')
   }
 })
 window.addEventListener('load', () => {

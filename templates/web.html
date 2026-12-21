@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Track income, expenses and monthly savings in rupees with Savingwise.">
+  <title>Savingwise • Expense tracker</title>
+  <link rel="icon" href="/static/mark.svg">
+  {% for name in ['styles','dashboard','responsive','layout','web'] %}<link rel="stylesheet" href="/static/{{ name }}.css">{% endfor %}
+  <script src="/static/browser.js" defer></script>
+  <script src="/static/controls.js" defer></script>
+</head>
+<body class="web">
+{% if view=='home' %}
+  <main class="landing" id="home">
+    {% include "hero.html" %}
+    <section class="preview wrap surface" id="features" aria-label="Dashboard preview">
+      {% include "charts.html" %}
+      <div class="preview-bottom"><span>Explore with sample data</span><a href="/demo">Open full demo ↗</a></div>
+    </section>
+    {% include "learn.html" %}
+  </main>
+{% elif view=='auth' %}{% include "auth.html" %}
+{% elif view=='retry' %}
+  <main class="wrap surface empty">{% include "brand.html" %}<p>{{ message }}</p>
+    <a href="/dashboard" class="action primary">Reload dashboard</a>
+    <form method="post" action="/logout"><button>Sign out</button></form>
+  </main>
+{% else %}{% include "ledger.html" %}
+{% endif %}
+</body>
+</html>

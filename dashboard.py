@@ -14,14 +14,9 @@ from finance import (
     today,
     transaction,
 )
+from presentation import ICONS
 from views import TextElement, block, button, color, insights, render, tabs
 
-ICONS = dict(
-    zip(
-        CATEGORIES,
-        "restaurant directions_bus shopping_bag home receipt local_hospital school movie wallet".split(),
-    )
-)
 VALUE = "e => emit(e.target.value)"
 
 

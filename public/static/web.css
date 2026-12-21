@@ -1,0 +1,21 @@
+[hidden] { display:none !important }
+.web .material-icons { font: 600 20px/1 Inter, sans-serif }
+.web .stat-name i { font-family:Rupee, Inter, system-ui, sans-serif }
+.web .chart { width:100%; height:auto; display:block; overflow:visible }
+.web .chart text { fill:var(--muted); font-size:11px; font-variant-numeric:tabular-nums }
+.web .chart circle { opacity:0 }
+.web .chart circle:hover { opacity:1; stroke:#16102c; stroke-width:3px }
+.web .ring circle { transition:stroke-width .25s }
+.web .ring circle:hover { stroke-width:30px }
+.web .type { display:flex }
+.web #state, .web .logout { margin:0 }
+.web dialog.modal { background:#19142e; margin:auto }
+.web .modal .icon { font-size:24px }
+.web .period { gap:6px }
+.web .record small { margin-top:2px }
+.web [role=alert] { color:#ffabc3 }
+@media (max-width:760px) {
+  .web .chart text { font-size:14px }
+  .web .chart { min-height:135px }
+  .web .chart-panel { min-width:0 }
+}

@@ -1,0 +1,55 @@
+{% include "stats.html" %}
+<div class="analytics">
+  <section class="chart-panel">
+    <div class="row"><h2>Cash flow</h2>
+      <div class="tabs" aria-label="Months shown">
+      {% for n in [3,6,12] %}<button data-months="{{ n }}" aria-pressed="{{ 'true' if n==6 else 'false' }}">{{ n }}M</button>{% endfor %}
+      </div>
+    </div>
+    {% include "legend.html" %}
+    {% for plot in plots %}
+    <div data-plot="{{ plot.n }}" {% if plot.n!=6 %}hidden{% endif %}>
+      {% if plot.lines %}
+      <svg class="chart" viewBox="0 0 510 185" role="img" aria-label="Cash flow in rupees over {{ plot.n }} months">
+        {% for y,label in plot.ticks %}
+          <text x="48" y="{{ y+4 }}" text-anchor="end">{{ label }}</text>
+          <path stroke="#ffffff19" stroke-dasharray="4 5" d="M58 {{ y }}h432"/>
+        {% endfor %}
+        {% for x,label in plot.months %}<text x="{{ x }}" y="179" text-anchor="middle">{{ label }}</text>{% endfor %}
+        {% for tint,path,points in plot.lines %}
+          <defs><linearGradient id="fill{{ plot.n }}-{{ loop.index }}" x2="0" y2="1">
+            <stop stop-color="{{ tint }}" stop-opacity=".32"/><stop offset="1" stop-color="{{ tint }}" stop-opacity="0"/>
+          </linearGradient></defs>
+          <path d="{{ path }} V156 H58 Z" fill="url(#fill{{ plot.n }}-{{ loop.index }})"/>
+          <path class="trace" pathLength="1" d="{{ path }}" stroke="{{ tint }}" stroke-width="2.6" fill="none"/>
+          {% for x,y,label in points %}<circle cx="{{ x }}" cy="{{ y }}" r="8" fill="{{ tint }}"><title>{{ label }}</title></circle>{% endfor %}
+        {% endfor %}
+      </svg>
+      {% else %}<div class="empty">No entries in these {{ plot.n }} months.</div>{% endif %}
+    </div>
+    {% endfor %}
+  </section>
+  <section class="chart-panel">
+    <div class="row"><h2>Spending breakdown</h2>{% if view=='home' %}<span class="demo-label">Sample data</span>{% endif %}</div>
+    {% if groups %}
+      <div class="distribution">
+        <div class="donut">
+          <svg class="ring" viewBox="0 0 200 200" role="img" aria-label="Spending by category">
+            {% for name,value,tint,start,size in groups %}
+              <circle cx="100" cy="100" r="83" fill="none" pathLength="360" stroke="{{ tint }}" stroke-width="26"
+                stroke-dasharray="{{ size - ([size/5,3]|min if groups|length>1 else 0) }} 360" transform="rotate({{ start-90 }} 100 100)">
+                <title>{{ name }} · {{ value }}</title>
+              </circle>
+            {% endfor %}
+          </svg>
+          <div class="donut-center"><strong>{{ '—' if rate is none else '<−999%' if rate < -999 else rate|string+'%' }}</strong>Savings rate</div>
+        </div>
+        <div class="categories">{% for name,value,tint,_,_ in groups %}
+          <div class="row"><span><i style="background:{{ tint }}"></i>{{ name }}</span><b>{{ value }}</b></div>
+        {% endfor %}</div>
+      </div>
+    {% else %}<div class="empty">Add an expense to see your categories.</div>
+      {% if rate is not none %}<p class="saved">Savings rate 100%</p>{% endif %}
+    {% endif %}
+  </section>
+</div>

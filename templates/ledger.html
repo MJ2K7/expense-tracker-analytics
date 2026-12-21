@@ -1,0 +1,52 @@
+<div class="dashboard">
+  {% include "header.html" %}
+  <main class="wrap" id="overview">
+    {% if not account %}<div class="notice"><span class="demo-label">Live demo</span>Sample data only. Changes reset when you leave.</div>{% endif %}
+    {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+    <div class="row heading"><h1>Overview</h1>
+      <div class="actions">{% include "period.html" %}<button class="action primary" id="add">Add transaction</button></div>
+    </div>
+    <div class="surface">{% include "charts.html" %}</div>
+    <section class="records surface" id="transactions">
+      <div class="row"><h2>Transactions</h2>
+        <form id="state" method="post">
+          <input type="hidden" name="period" value="{{ current }}">
+          {% if not account %}<input type="hidden" name="rows" value="{{ raw }}">{% endif %}
+          <button class="action secondary" name="action" value="csv" {% if not has_rows %}disabled{% endif %}>Export CSV</button>
+        </form>
+      </div>
+      <div class="row tools">
+        {% include "search.html" %}
+        <div class="tabs">{% for name in ['All','Expense','Income'] %}<button data-filter="{{ name|lower }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ name }}</button>{% endfor %}</div>
+      </div>
+      {% include "records.html" %}
+      <div class="empty" hidden id="none">No matches. Try another search or filter.</div>
+    </section>
+  </main>
+  <dialog class="modal surface" id="editor">
+    <div class="modal-inner">
+      <div class="row"><h2>Add transaction</h2><button data-close class="icon" aria-label="Close">×</button></div>
+      <form method="post" id="entry">
+        <input type="hidden" name="action" value="add">
+        <input type="hidden" name="kind" value="expense">
+        <div class="tabs type">
+          <button type="button" data-kind="expense" aria-pressed="true">Expense</button>
+          <button type="button" data-kind="income" aria-pressed="false">Income</button>
+        </div>
+        {% include "entry.html" %}
+        <button class="action primary">Save transaction</button>
+      </form>
+    </div>
+  </dialog>
+  <dialog class="modal surface" id="confirm">
+    <div class="modal-inner">
+      <h2>Delete transaction?</h2><p></p>
+      <form method="post" class="actions">
+        <input type="hidden" name="action" value="delete">
+        <input type="hidden" name="id"><input type="hidden" name="index">
+        <button type="button" data-close class="action secondary">Cancel</button>
+        <button class="action danger">Delete</button>
+      </form>
+    </div>
+  </dialog>
+</div>

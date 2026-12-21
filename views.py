@@ -4,7 +4,8 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 from nicegui import ui
 from nicegui.elements.mixins.text_element import TextElement
 
-from finance import CATEGORIES, COLORS, money
+from finance import money
+from presentation import color, stat_cards
 
 ROOT = Path(__file__).resolve().parent
 templates = Environment(
@@ -44,21 +45,6 @@ def tabs(labels, current, change):
             buttons[label] = button(label, lambda _, x=label: choose(x)).props(
                 f"aria-pressed={str(label == current).lower()}"
             )
-
-
-def color(name):
-    return COLORS[CATEGORIES.index(name)] if name in CATEGORIES else COLORS[-1]
-
-
-def spark(values):
-    low = min(values)
-    scale = max(values) - low
-    points = [42 - float((v - low) / scale) * 36 if scale else 24 for v in values]
-    path = f"M0 {points[0]}"
-    for i, y in enumerate(points[1:], 1):
-        x = i * 10
-        path += f" C{x - 6} {points[i - 1]} {x - 4} {y} {x} {y}"
-    return path
 
 
 def cash_flow(trend, months, motion):
@@ -125,15 +111,7 @@ def cash_flow(trend, months, motion):
 
 
 def insights(data, motion, preview=False):
-    stats = [
-        ("Total balance", "purple", "account_balance_wallet"),
-        ("Total income", "mint", "south_west"),
-        ("Total expenses", "rose", "north_east"),
-    ]
-    cards = [
-        (name, tone, icon, data["totals"][i], spark([v[i + 1] for v in data["trend"]]))
-        for i, (name, tone, icon) in enumerate(stats)
-    ]
+    cards = stat_cards(data)
     render("stats", cards=cards)
     with block("analytics"):
         with block("chart-panel", "section"):

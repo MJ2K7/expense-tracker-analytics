@@ -2,7 +2,7 @@
 
 Track income and expenses in rupees. Compare cash flow over 3, 6 or 12 months, explore spending by category and export your history as a spreadsheet-friendly CSV.
 
-This branch uses Python 3.12, NiceGUI, Jinja and Supabase. The original rocket illustration, responsive styles and motion are bundled locally. Browser helpers handle pointer motion, menu controls, password visibility and old links. Python handles accounts, transactions, filtering, charts and exports.
+This branch uses Python 3.12, FastAPI, NiceGUI, Jinja and Supabase. The original rocket illustration, responsive styles and motion are bundled locally. Browser helpers handle pointer motion, menu controls, password visibility and old links. Python handles accounts, transactions, filtering, charts and exports.
 
 ## Run locally
 
@@ -22,7 +22,7 @@ python3.12 -m venv .venv
 .venv/bin/python main.py
 ```
 
-Open [Savingwise](http://127.0.0.1:8080) and choose **Try live demo**. Demo data stays in the current server session and resets when you reload or leave. Use sample entries only. Dates use India Standard Time.
+Open [Savingwise](http://127.0.0.1:8080) and choose **Try live demo**. Demo data is submitted only to calculate the view and is never saved to Supabase. Open a fresh demo to reset it. Use sample entries only. Dates use India Standard Time.
 
 ## Connect accounts
 
@@ -30,7 +30,7 @@ Copy `.env.example` to `.env` and set `SUPABASE_PUBLISHABLE_KEY` to the project'
 
 The existing Savingwise database already has the required table. For a **new** Supabase project only, use `supabase/schema.sql`, enable email/password authentication, grant the authenticated role SELECT, INSERT and DELETE on public.transactions, and set the Auth Site URL for the confirmation email. After confirmation, return to the Python site and log in.
 
-Each request uses the signed-in user's access token. Row-level security controls ownership. A random HttpOnly cookie identifies a server-side session. Sessions expire after 24 hours or when the server restarts. Saved transactions remain in Supabase.
+Supabase verifies the access token for each account request. Row-level security controls ownership. The server stores the session in HttpOnly cookies marked Secure on HTTPS, rotates tokens when needed and disables caching of private responses. Sessions expire after 24 hours without renewal.
 
 ## Run tests
 
@@ -38,13 +38,13 @@ With the virtual environment active, run `python -m unittest discover -s tests`.
 
 ## Hosting
 
-Run one persistent Python process with WebSocket support. The Dockerfile starts this process on port 8080 and accepts a host-provided PORT. Use HTTPS and set PUBLIC_ORIGIN to the exact public origin behind a reverse proxy. Forward the Host and WebSocket upgrade headers. Keep this deployment to one instance because sessions and live views are stored in memory.
+The public app runs on Vercel as a stateless FastAPI service. The Dockerfile starts the same service on port 8080. Set PUBLIC_ORIGIN to the exact HTTPS origin when using a reverse proxy.
 
 ```sh
 docker build -t savingwise .
 docker run --rm --env-file .env -p 127.0.0.1:8080:8080 savingwise
 ```
 
-The migration branch opts out of Vercel Git previews. Keep production on its current branch until the Python host and real sign-in have been checked.
+The migration branch disables automatic Git previews. Deploy the tested Git commit with the FastAPI preset and keep the existing project variables. The local NiceGUI version remains available via `python -m pip install -r requirements-local.txt` and `python desktop.py`. It uses one process and in-memory sessions.
 
-Inter is bundled under the SIL Open Font License in `public/Inter-LICENSE.txt`.
+Inter is bundled under the SIL Open Font License in `public/static/Inter-LICENSE.txt`.
