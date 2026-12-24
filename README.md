@@ -28,7 +28,7 @@ Open [Savingwise](http://127.0.0.1:8080) and choose **Try live demo**. Demo data
 
 Copy `.env.example` to `.env` and set `SUPABASE_PUBLISHABLE_KEY` to the project's publishable key. Restart the app. The existing `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` variables also work. Keep credentials out of Git and use only the publishable or legacy anon key.
 
-The existing Savingwise database already has the required table. For a **new** Supabase project only, use `supabase/schema.sql`, enable email/password authentication, grant the authenticated role SELECT, INSERT and DELETE on public.transactions, and set the Auth Site URL for the confirmation email. After confirmation, return to the Python site and log in.
+The existing Savingwise database already has the `transactions` table. To enable monthly budgets, the `public.monthly_category_totals` aggregation view (keeping the 3M/6M/12M charts fast as transactions grow), and the composite `(user_id, date desc, id asc)` index on an existing project, run `supabase/migrations/20261224_monthly_budgets_and_analytics.sql` in the Supabase SQL Editor. Until that migration is applied, the dashboard automatically falls back to computing charts from raw transactions and hides budget editing. For a **new** Supabase project only, use `supabase/schema.sql`, enable email/password authentication, and set the Auth Site URL for the confirmation email. After confirmation, return to the Python site and log in.
 
 Supabase verifies the access token for each account request. Row-level security controls ownership. The server stores the session in HttpOnly cookies marked Secure on HTTPS, rotates tokens when needed and disables caching of private responses. Sessions expire after 24 hours without renewal.
 

@@ -52,6 +52,30 @@ if (stateForm) {
     dialog.querySelector('[name=index]').value = button.closest('tr').dataset.index
     dialog.showModal()
   }
+  const budgetDialog = one('#budget-editor')
+  const budgetForm = one('#budget-form')
+  const addBudget = one('#add-budget')
+  if (addBudget && budgetDialog && budgetForm) {
+    addBudget.onclick = () => {
+      budgetForm.reset()
+      budgetDialog.querySelector('h2').textContent = 'Set monthly budget'
+      budgetDialog.showModal()
+    }
+  }
+  for (const button of all('[data-budget-edit]')) button.onclick = () => {
+    if (!budgetDialog || !budgetForm) return
+    budgetForm.elements.category.value = button.dataset.category
+    budgetForm.elements.amount.value = button.dataset.amount
+    budgetDialog.querySelector('h2').textContent = 'Edit budget'
+    budgetDialog.showModal()
+  }
+  for (const button of all('[data-budget-remove]')) button.onclick = () => {
+    const dialog = one('#confirm-budget')
+    if (!dialog) return
+    dialog.querySelector('p').textContent = button.getAttribute('aria-label') + '? This action is permanent.'
+    dialog.querySelector('[name=budget_id]').value = button.dataset.budgetRemove
+    dialog.showModal()
+  }
   for (const form of all('dialog form')) form.onsubmit = () => {
     for (const input of stateForm.querySelectorAll('input')) form.append(input.cloneNode())
     form.querySelector('button.primary,button.danger').disabled = true

@@ -7,11 +7,15 @@
       <div class="actions">{% include "period.html" %}<button class="action primary" id="add">Add transaction</button></div>
     </div>
     <div class="surface">{% include "charts.html" %}</div>
+    {% include "budgets.html" %}
     <section class="records surface" id="transactions">
       <div class="row"><h2>Transactions</h2>
         <form id="state" method="post">
           <input type="hidden" name="period" value="{{ current }}">
-          {% if not account %}<input type="hidden" name="rows" value="{{ raw }}">{% endif %}
+          {% if not account %}
+            <input type="hidden" name="rows" value="{{ raw }}">
+            <input type="hidden" name="budgets" value="{{ raw_budgets }}">
+          {% endif %}
           <button class="action secondary" name="action" value="csv" {% if not has_rows %}disabled{% endif %}>Export CSV</button>
         </form>
       </div>
@@ -46,6 +50,32 @@
         <input type="hidden" name="id"><input type="hidden" name="index">
         <button type="button" data-close class="action secondary">Cancel</button>
         <button class="action danger">Delete</button>
+      </form>
+    </div>
+  </dialog>
+  <dialog class="modal surface" id="budget-editor">
+    <div class="modal-inner">
+      <div class="row"><h2>Set monthly budget</h2><button data-close class="icon" aria-label="Close">×</button></div>
+      <p class="budget-dialog-note">Monthly spending limit for {{ budget_label }}.</p>
+      <form method="post" id="budget-form">
+        <input type="hidden" name="action" value="budget_save">
+        <input type="hidden" name="budget_month" value="{{ budget_month }}">
+        <label>Category<select name="category">
+          {% for c in categories %}<option>{{ c }}</option>{% endfor %}
+        </select></label>
+        <label>Monthly limit (₹)<input name="amount" required type="number" inputmode="decimal" min=".01" max="9999999999.99" step=".01" placeholder="5000.00"></label>
+        <button class="action primary">Save budget</button>
+      </form>
+    </div>
+  </dialog>
+  <dialog class="modal surface" id="confirm-budget">
+    <div class="modal-inner">
+      <h2>Remove budget?</h2><p></p>
+      <form method="post" class="actions">
+        <input type="hidden" name="action" value="budget_delete">
+        <input type="hidden" name="budget_id">
+        <button type="button" data-close class="action secondary">Cancel</button>
+        <button class="action danger">Remove</button>
       </form>
     </div>
   </dialog>

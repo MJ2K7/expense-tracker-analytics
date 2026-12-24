@@ -15,10 +15,17 @@ import cloud
 from finance import (
     CATEGORIES,
     PERIODS,
+    aggregate_rows,
+    budget_entry,
+    budget_progress,
     export_csv,
     money,
+    month,
+    month_bounds,
+    sample_budgets,
     samples,
     summary,
+    summary_from_aggregates,
     today,
     transaction,
 )
@@ -212,6 +219,24 @@ def demo_rows(raw, now):
     ]
 
 
+def demo_budgets(raw, now):
+    if not raw:
+        return sample_budgets(now)
+    # Demo budgets are untrusted browser state. They never go to the cloud.
+    if len(raw) > 50000:
+        raise ValueError
+    items = json.loads(raw)
+    if not isinstance(items, list) or len(items) > 200:
+        raise ValueError
+    return [
+        dict(
+            budget_entry(b["category"], b["limit_amount"], b["month"]),
+            id=str(b.get("id") or uuid4()),
+        )
+        for b in items
+    ]
+
+
 @app.api_route("/dashboard", methods=["GET", "POST"])
 @app.api_route("/demo", methods=["GET", "POST"])
 async def dashboard(req: Request):
@@ -224,10 +249,17 @@ async def dashboard(req: Request):
     period = form.get("period")
     if period not in PERIODS:
         period = PERIODS[0]
+    target_month = month(now, -1 if period == PERIODS[1] else 0)
+    budget_month = target_month.isoformat()
+    budget_label = target_month.strftime("%B %Y")
     action = form.get("action") if req.method == "POST" else None
+    demo_budget_list = []
     if demo:
         try:
             rows = demo_rows(form.get("rows") if action else None, now)
+            demo_budget_list = demo_budgets(
+                form.get("budgets") if action else None, now
+            )
         except (KeyError, ValueError, TypeError, AttributeError, RecursionError):
             return redirect("/demo")
     error = ""
@@ -252,22 +284,94 @@ async def dashboard(req: Request):
                     rows.pop(index)
             else:
                 await account.remove(str(UUID(str(form.get("id")))))
+        if action == "budget_save":
+            entry = budget_entry(
+                str(form.get("category", "")),
+                str(form.get("amount", "")),
+                str(form.get("budget_month", "") or budget_month),
+            )
+            if demo:
+                updated = False
+                for existing in demo_budget_list:
+                    if (
+                        existing["month"] == entry["month"]
+                        and existing["category"] == entry["category"]
+                    ):
+                        existing["limit_amount"] = entry["limit_amount"]
+                        updated = True
+                        break
+                if not updated:
+                    if len(demo_budget_list) >= 200:
+                        raise ValueError("Too many demo budgets. Reload to reset.")
+                    demo_budget_list.append(dict(entry, id=str(uuid4())))
+            else:
+                try:
+                    await account.save_budget(entry)
+                except cloud.SchemaMissing:
+                    raise ValueError(
+                        "Monthly budgets need the latest Supabase SQL migration first."
+                    ) from None
+        if action == "budget_delete":
+            budget_id = str(form.get("budget_id", ""))
+            if demo:
+                demo_budget_list = [
+                    b for b in demo_budget_list if str(b.get("id")) != budget_id
+                ]
+            else:
+                try:
+                    await account.remove_budget(str(UUID(budget_id)))
+                except cloud.SchemaMissing:
+                    raise ValueError(
+                        "Monthly budgets need the latest Supabase SQL migration first."
+                    ) from None
         if not demo and action in ("add", "delete"):
             return redirect("/dashboard?period=" + period.replace(" ", "+"))
+        if not demo and action in ("budget_save", "budget_delete"):
+            return redirect("/dashboard?period=" + period.replace(" ", "+") + "#budgets")
     except ValueError as exc:
         error = str(exc)
-    if not demo:
-        rows = await account.load()
+
     if action == "csv":
+        export_rows = rows if demo else await account.load()
         return Response(
-            export_csv(rows),
+            export_csv(export_rows),
             media_type="text/csv",
             headers={
                 "Content-Disposition": 'attachment; filename="savingwise-transactions.csv"'
             },
         )
-    rows.sort(key=lambda r: r["date"], reverse=True)
-    data = summary(rows, period, now)
+
+    used_view = False
+    if demo:
+        rows.sort(key=lambda r: r["date"], reverse=True)
+        data = summary_from_aggregates(aggregate_rows(rows), period, now, tx_rows=rows)
+        budgets_available = True
+        month_budgets = [b for b in demo_budget_list if b["month"] == budget_month]
+    else:
+        chart_start = None if period == PERIODS[2] else month(target_month, -11).isoformat()
+        chart_end = None if period == PERIODS[2] else budget_month
+        agg_rows = await account.load_monthly_totals(
+            start_month=chart_start, end_month=chart_end
+        )
+        if agg_rows is not None:
+            used_view = True
+            start_date, end_date = (
+                (None, None) if period == PERIODS[2] else month_bounds(target_month)
+            )
+            rows = await account.load(start_date=start_date, end_date=end_date)
+            rows.sort(key=lambda r: r["date"], reverse=True)
+            data = summary_from_aggregates(agg_rows, period, now, tx_rows=rows)
+        else:
+            rows = await account.load()
+            rows.sort(key=lambda r: r["date"], reverse=True)
+            data = summary_from_aggregates(
+                aggregate_rows(rows), period, now, tx_rows=rows
+            )
+        loaded_budgets = await account.load_budgets(budget_month)
+        budgets_available = loaded_budgets is not None
+        month_budgets = loaded_budgets or []
+
+    budget_summary = budget_progress(month_budgets, data["budget_spent"], color)
     listing = [
         dict(
             r,
@@ -286,8 +390,18 @@ async def dashboard(req: Request):
         page=[r for r in listing if r["id"] in selected],
         total=len(data["rows"]),
         error=error,
-        has_rows=bool(rows),
+        has_rows=bool(rows) or any(r[2] or r[3] for r in data["trend"]),
         raw=json.dumps(rows, default=str, ensure_ascii=False) if demo else None,
+        raw_budgets=(
+            json.dumps(demo_budget_list, default=str, ensure_ascii=False)
+            if demo
+            else None
+        ),
+        budgets=budget_summary,
+        budget_month=budget_month,
+        budget_label=budget_label,
+        budgets_available=budgets_available,
+        used_view=used_view,
         **charts(data),
     )
 

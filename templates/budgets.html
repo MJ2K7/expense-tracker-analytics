@@ -1,0 +1,75 @@
+<section class="budgets surface" id="budgets" aria-labelledby="budgets-heading">
+  <div class="row budgets-head">
+    <div class="budgets-title">
+      <h2 id="budgets-heading">Monthly budgets</h2>
+      <span class="budget-month">{{ budget_label }}</span>
+    </div>
+    {% if budgets_available %}
+      <button class="action secondary" type="button" id="add-budget">Set budget</button>
+    {% endif %}
+  </div>
+  {% if not budgets_available %}
+    <div class="empty budget-empty">Monthly budgets will turn on once the latest SQL migration is run in Supabase.</div>
+  {% elif budgets.entries %}
+    <div class="budget-summary">
+      <div class="row budget-summary-top">
+        <span><strong>{{ money(budgets.total_spent) }}</strong> spent of {{ money(budgets.total_limit) }}</span>
+        <span class="budget-badge {{ 'over' if budgets.total_over else 'near' if budgets.total_near else 'ok' }}">
+          {% if budgets.total_over %}
+            Over by {{ money(-budgets.total_remaining) }}
+          {% else %}
+            {{ money(budgets.total_remaining) }} left
+          {% endif %}
+          · {{ budgets.total_percent }}%
+        </span>
+      </div>
+      <div class="budget-track overall" aria-hidden="true">
+        <div class="budget-fill {{ 'over' if budgets.total_over else 'near' if budgets.total_near else 'ok' }}" style="width:{{ budgets.total_bar_percent }}%"></div>
+      </div>
+    </div>
+    <div class="budget-grid">
+      {% for item in budgets.entries %}
+      <article class="budget-card {{ item.status }}">
+        <div class="row budget-card-top">
+          <span class="budget-cat"><i style="background:{{ item.color }}"></i>{{ item.category }}</span>
+          <div class="budget-actions">
+            <button
+              type="button"
+              class="icon budget-edit"
+              data-budget-edit
+              data-category="{{ item.category }}"
+              data-amount="{{ item.limit_input }}"
+              aria-label="Edit {{ item.category }} budget"
+            >✎</button>
+            <button
+              type="button"
+              class="icon remove"
+              data-budget-remove="{{ item.id }}"
+              aria-label="Remove {{ item.category }} budget"
+            >×</button>
+          </div>
+        </div>
+        <div class="budget-amounts">
+          <strong>{{ money(item.spent) }}</strong>
+          <span>of {{ money(item.limit) }}</span>
+        </div>
+        <div class="budget-track" aria-hidden="true">
+          <div class="budget-fill {{ item.status }}" style="width:{{ item.bar_percent }}%"></div>
+        </div>
+        <div class="row budget-meta">
+          <span class="budget-state {{ item.status }}">
+            {% if item.over %}
+              Over by {{ money(-item.remaining) }}
+            {% else %}
+              {{ money(item.remaining) }} left
+            {% endif %}
+          </span>
+          <span class="budget-pct">{{ item.percent }}%</span>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty budget-empty">No monthly budgets set for {{ budget_label }}. Pick a category limit to track spending against your plan.</div>
+  {% endif %}
+</section>
