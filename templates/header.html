@@ -2,6 +2,7 @@
   {% include "brand.html" %}
   <nav aria-label="Dashboard"><a href="#overview">Overview</a><a href="#budgets">Budgets</a><a href="#transactions">Transactions</a></nav>
   <div class="actions">
+    <button type="button" class="cmd-trigger" aria-label="Open quick commands"><span class="cmd-label">Commands</span><kbd>⌘K</kbd></button>
     {% if account %}
       <span class="account">{{ account.email }}</span>
       <form class="logout" action="/logout" method="post"><button class="action secondary">Sign out</button></form>
